@@ -1,11 +1,22 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import './styles/app.css';
+import { ShieldIcon, SunIcon, MoonIcon, FileIcon, CheckIcon, ErrorIcon, LoadingIcon, FolderIcon } from './components/Icons';
 
 function App() {
   const [files, setFiles] = useState([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [theme, setTheme] = useState('light');
   const fileInputRef = useRef(null);
+
+  // Theme handling
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'light' ? 'dark' : 'light');
+  };
 
   const handleDragOver = useCallback((e) => {
     e.preventDefault();
@@ -24,7 +35,7 @@ function App() {
     const droppedFiles = Array.from(e.dataTransfer.files).map(file => ({
       name: file.name,
       path: file.path,
-      status: 'ready' // ready, processing, success, error
+      status: 'ready'
     }));
     
     setFiles(prev => [...prev, ...droppedFiles]);
@@ -38,7 +49,6 @@ function App() {
     }));
     
     setFiles(prev => [...prev, ...selectedFiles]);
-    // Reset the input value so the same file can be selected again
     e.target.value = '';
   }, []);
 
@@ -52,21 +62,17 @@ function App() {
     for (const file of files) {
       if (file.status === 'ready') {
         try {
-          // Update status to processing
           setFiles(prev => prev.map(f => 
             f.path === file.path ? { ...f, status: 'processing' } : f
           ));
           
-          // Process file through IPC
           const result = await window.electron.processFile(file.path);
           
-          // Update status to success with output path
           setFiles(prev => prev.map(f => 
             f.path === file.path ? { ...f, status: 'success', outputPath: result.outputPath } : f
           ));
         } catch (error) {
           console.error('Error processing file:', error);
-          // Update status to error
           setFiles(prev => prev.map(f => 
             f.path === file.path ? { ...f, status: 'error', error: error.message } : f
           ));
@@ -81,13 +87,18 @@ function App() {
     window.electron.showInFinder(filepath);
   }, []);
 
-  const getStatusEmoji = (status) => {
+  const getStatusIcon = (status) => {
     switch (status) {
-      case 'ready': return '🟡';
-      case 'processing': return '⏳';
-      case 'success': return '✅';
-      case 'error': return '❌';
-      default: return '🟡';
+      case 'ready':
+        return <FileIcon className="icon" />;
+      case 'processing':
+        return <LoadingIcon className="icon icon-spin" />;
+      case 'success':
+        return <CheckIcon className="icon" />;
+      case 'error':
+        return <ErrorIcon className="icon" />;
+      default:
+        return <FileIcon className="icon" />;
     }
   };
 
@@ -98,7 +109,13 @@ function App() {
   return (
     <div className="app">
       <header>
-        <h1>MetaCleaner 🔒</h1>
+        <h1>
+          <ShieldIcon className="icon" />
+          MetaCleaner
+        </h1>
+        <button className="theme-toggle" onClick={toggleTheme} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
+          {theme === 'light' ? <MoonIcon className="icon" /> : <SunIcon className="icon" />}
+        </button>
       </header>
       
       <main>
@@ -117,14 +134,15 @@ function App() {
           onDrop={handleDrop}
           onClick={handleDropZoneClick}
         >
-          <p>📁 Drag and drop any file here</p>
+          <FolderIcon className="icon icon-lg" />
+          <p>Drag and drop any file here</p>
           <p className="drop-zone-hint">or click to select files</p>
         </div>
         
         {files.length > 0 && (
           <div className="file-list">
             {files.map((file, index) => (
-              <div key={index} className="file-item">
+              <div key={index} className="file-item" data-status={file.status}>
                 <div className="file-info">
                   <span className="file-name">{file.name}</span>
                   {file.outputPath && (
@@ -145,7 +163,7 @@ function App() {
                   )}
                 </div>
                 <span className="file-status" title={file.error || ''}>
-                  {getStatusEmoji(file.status)}
+                  {getStatusIcon(file.status)}
                 </span>
               </div>
             ))}
@@ -155,7 +173,17 @@ function App() {
               onClick={handleClean}
               disabled={isProcessing || !files.some(f => f.status === 'ready')}
             >
-              {isProcessing ? '🧼 Cleaning...' : '🧼 Clean Metadata'}
+              {isProcessing ? (
+                <>
+                  <LoadingIcon className="icon icon-spin" />
+                  Cleaning...
+                </>
+              ) : (
+                <>
+                  <ShieldIcon className="icon" />
+                  Clean Metadata
+                </>
+              )}
             </button>
           </div>
         )}
