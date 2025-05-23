@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import './styles/app.css';
-import { ShieldIcon, SunIcon, MoonIcon, FileIcon, CheckIcon, ErrorIcon, LoadingIcon, FolderIcon } from './components/Icons';
+import { ShieldIcon, SunIcon, MoonIcon, FileIcon, CheckIcon, ErrorIcon, LoadingIcon, FolderIcon, UploadIcon } from './components/Icons';
 
 function App() {
   const [files, setFiles] = useState([]);
@@ -83,10 +83,6 @@ function App() {
     setIsProcessing(false);
   }, [files]);
 
-  const handleShowInFinder = useCallback((filepath) => {
-    window.electron.showInFinder(filepath);
-  }, []);
-
   const getStatusIcon = (status) => {
     switch (status) {
       case 'ready':
@@ -105,6 +101,9 @@ function App() {
   const getFileNameFromPath = (filepath) => {
     return filepath.split('/').pop();
   };
+
+  const hasReadyFiles = files.some(f => f.status === 'ready');
+  const hasProcessedFiles = files.some(f => f.status === 'success' || f.status === 'error');
 
   return (
     <div className="app">
@@ -134,9 +133,14 @@ function App() {
           onDrop={handleDrop}
           onClick={handleDropZoneClick}
         >
-          <FolderIcon className="icon icon-lg" />
-          <p>Drag and drop any file here</p>
-          <p className="drop-zone-hint">or click to select files</p>
+          <div className="drop-zone-content">
+            <FolderIcon className="icon icon-lg" />
+            <p>Drag and drop any file here</p>
+            <button className="browse-button">
+              <UploadIcon className="icon" />
+              Browse Files
+            </button>
+          </div>
         </div>
         
         {files.length > 0 && (
@@ -150,12 +154,6 @@ function App() {
                       <span className="file-output-name">
                         Saved as: {getFileNameFromPath(file.outputPath)}
                       </span>
-                      <button 
-                        className="show-in-finder-btn"
-                        onClick={() => handleShowInFinder(file.outputPath)}
-                      >
-                        Show in Finder
-                      </button>
                     </div>
                   )}
                   {file.error && (
@@ -168,23 +166,35 @@ function App() {
               </div>
             ))}
             
-            <button 
-              className="clean-button"
-              onClick={handleClean}
-              disabled={isProcessing || !files.some(f => f.status === 'ready')}
-            >
-              {isProcessing ? (
-                <>
-                  <LoadingIcon className="icon icon-spin" />
-                  Cleaning...
-                </>
-              ) : (
-                <>
-                  <ShieldIcon className="icon" />
-                  Clean Metadata
-                </>
-              )}
-            </button>
+            {hasReadyFiles && (
+              <button 
+                className="clean-button"
+                onClick={handleClean}
+                disabled={isProcessing}
+              >
+                {isProcessing ? (
+                  <>
+                    <LoadingIcon className="icon icon-spin" />
+                    Cleaning...
+                  </>
+                ) : (
+                  <>
+                    <ShieldIcon className="icon" />
+                    Clean Metadata
+                  </>
+                )}
+              </button>
+            )}
+
+            {hasProcessedFiles && !hasReadyFiles && (
+              <button 
+                className="clean-button success"
+                onClick={handleDropZoneClick}
+              >
+                <UploadIcon className="icon" />
+                Add More Files
+              </button>
+            )}
           </div>
         )}
       </main>
