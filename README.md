@@ -18,6 +18,46 @@ A **beautiful, offline desktop app** that removes **hidden metadata** from any c
 
 ---
 
+## 🚀 Building & Distribution
+
+### Prerequisites
+
+- Node.js (v16 or higher)
+- npm (v7 or higher)
+- For macOS builds: Xcode Command Line Tools
+- For Windows builds: Windows 10/11
+- For Linux builds: AppImage dependencies
+
+### Build Commands
+
+```bash
+# Install dependencies
+npm install
+
+# Generate app icons (automatically runs before build)
+npm run generate-icons
+
+# Build for specific platform
+npm run build:mac     # macOS (.dmg, .zip)
+npm run build:win     # Windows (.exe, portable)
+npm run build:linux   # Linux (.AppImage, .deb)
+
+# Build for all platforms
+npm run build:all
+```
+
+### Build Output
+
+- macOS: `.dmg` installer and `.zip` archive
+- Windows: NSIS installer (`.exe`) and portable executable
+- Linux: `.AppImage` and `.deb` package
+
+### App Icons
+
+The app uses a modern, gradient-based shield icon with a checkmark, representing security and verification. Icons are automatically generated for all platforms using the included `generate-icons.js` script.
+
+---
+
 ## 🧩 Supported File Types (All Core Use Cases)
 
 | Type         | Formats                                | Tool Used                  |
@@ -36,7 +76,7 @@ A **beautiful, offline desktop app** that removes **hidden metadata** from any c
 ### 1. **Drag-and-Drop Any File(s)**
 
 - Detect and list file types
-- Display icons + status (🟡 “Ready”, ✅ “Cleaned”)
+- Display icons + status (🟡 "Ready", ✅ "Cleaned")
 
 ### 2. **Clean Button**
 
@@ -53,7 +93,7 @@ A **beautiful, offline desktop app** that removes **hidden metadata** from any c
 ### 4. **No Config Needed**
 
 - Works out-of-the-box with smart defaults
-- “Auto overwrite” toggle in settings (advanced users only)
+- "Auto overwrite" toggle in settings (advanced users only)
 
 ---
 

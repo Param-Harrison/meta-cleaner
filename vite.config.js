@@ -1,14 +1,39 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import { viteStaticCopy } from 'vite-plugin-static-copy';
 
 export default defineConfig({
-  plugins: [react()],
-  base: './',
+  plugins: [
+    react(),
+    viteStaticCopy({
+      targets: [
+        {
+          src: 'src/main/**/*',
+          dest: 'main'
+        },
+        {
+          src: 'node_modules/@img/sharp-darwin-arm64/**/*',
+          dest: 'node_modules/@img/sharp-darwin-arm64'
+        },
+        {
+          src: 'node_modules/@img/sharp-libvips-darwin-arm64/**/*',
+          dest: 'node_modules/@img/sharp-libvips-darwin-arm64'
+        }
+      ]
+    })
+  ],
+  base: '',
   build: {
-    outDir: 'build',
+    outDir: 'dist',
     emptyOutDir: true,
+    assetsDir: '.',
     rollupOptions: {
+      input: {
+        index: path.resolve(__dirname, 'index.html'),
+        main: path.resolve(__dirname, 'src/main.js'),
+        preload: path.resolve(__dirname, 'src/preload.js')
+      },
       external: [
         'sharp',
         'ffmpeg-static',
@@ -20,7 +45,19 @@ export default defineConfig({
         'child_process',
         'crypto',
         'util'
-      ]
+      ],
+      output: {
+        entryFileNames: '[name].js',
+        chunkFileNames: '[name].js',
+        assetFileNames: '[name].[ext]'
+      }
+    },
+    minify: 'terser',
+    terserOptions: {
+      compress: {
+        drop_console: false,
+        drop_debugger: true
+      }
     }
   },
   resolve: {

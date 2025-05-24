@@ -1,0 +1,44 @@
+# Development
+.git
+.github
+.vscode
+node_modules/.cache
+*.log
+
+# Build artifacts
+dist
+build/icons/icon.iconset
+
+# Source maps
+*.map
+
+# Tests
+__tests__
+*.test.js
+*.spec.js
+
+# Documentation
+*.md
+!README.md
+docs
+
+# Development configs
+.eslintrc*
+.prettierrc*
+.editorconfig
+.gitignore
+.env*
+*.config.js
+!vite.config.js
+
+# Large binary files
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.zip
+*.rar
+*.7z
+*.tar
+*.gz 

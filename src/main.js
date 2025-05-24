@@ -1,10 +1,16 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
-const { processFile } = require('./main/fileProcessor');
 
-// Enable development mode
-process.env.NODE_ENV = 'development';
-const isDev = process.env.NODE_ENV === 'development';
+// Set the correct path for native modules
+if (app.isPackaged) {
+  process.env.SHARP_IGNORE_GLOBAL_LIBVIPS = '1';
+  process.env.SHARP_DIST_BASE_URL = path.join(process.resourcesPath, 'app.asar.unpacked/node_modules/sharp/vendor');
+}
+
+const { processFile } = require(path.join(__dirname, 'main/fileProcessor'));
+
+// Check if we're in development mode
+const isDev = !app.isPackaged;
 
 let mainWindow;
 
@@ -15,7 +21,9 @@ function createWindow() {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      preload: path.join(__dirname, 'preload.js')
+      preload: path.join(__dirname, 'preload.js'),
+      webSecurity: false,
+      allowRunningInsecureContent: true
     }
   });
 
@@ -26,12 +34,21 @@ function createWindow() {
     mainWindow.webContents.openDevTools();
   } else {
     // In production mode, load the built files
-    mainWindow.loadFile(path.join(__dirname, '../build/index.html'));
+    const htmlPath = path.join(__dirname, '../index.html');
+    console.log('Loading HTML from:', htmlPath);
+    mainWindow.loadFile(htmlPath).catch(err => {
+      console.error('Failed to load HTML file:', err);
+    });
   }
 
   // Handle window state
   mainWindow.on('closed', () => {
     mainWindow = null;
+  });
+
+  // Log any errors
+  mainWindow.webContents.on('did-fail-load', (event, errorCode, errorDescription) => {
+    console.error('Failed to load:', errorCode, errorDescription);
   });
 }
 
