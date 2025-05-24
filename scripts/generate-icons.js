@@ -4,11 +4,32 @@ const sharp = require('sharp');
 
 const shieldIconSvg = `
 <svg viewBox="0 0 24 26" xmlns="http://www.w3.org/2000/svg">
-  <path fill="#4F46E5" d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" />
-  <path fill="#FFFFFF" d="M9 12l2 2 4-4" />
-  <path d="M12 2v20" stroke="#FFFFFF" strokeWidth="0.5" strokeDasharray="2 2" />
-  <path d="M3 7h18" stroke="#FFFFFF" strokeWidth="0.5" strokeDasharray="2 2" />
-  <path d="M3 13h18" stroke="#FFFFFF" strokeWidth="0.5" strokeDasharray="2 2" />
+  <defs>
+    <linearGradient id="shieldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4F46E5;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#6366F1;stop-opacity:1" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="0.5" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+  <!-- Main shield with gradient -->
+  <path fill="url(#shieldGradient)" d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" />
+  
+  <!-- Inner glow effect -->
+  <path fill="none" stroke="#FFFFFF" stroke-width="0.5" stroke-opacity="0.2" filter="url(#glow)" d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" />
+  
+  <!-- Elegant checkmark -->
+  <path fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M8 12l3 3 5-5" />
+  
+  <!-- Decorative elements -->
+  <path d="M12 2v20" stroke="#FFFFFF" stroke-width="0.3" stroke-opacity="0.15" stroke-dasharray="1 1" />
+  <path d="M3 7h18" stroke="#FFFFFF" stroke-width="0.3" stroke-opacity="0.15" stroke-dasharray="1 1" />
+  <path d="M3 13h18" stroke="#FFFFFF" stroke-width="0.3" stroke-opacity="0.15" stroke-dasharray="1 1" />
+  
+  <!-- Subtle highlight -->
+  <path fill="none" stroke="#FFFFFF" stroke-width="0.5" stroke-opacity="0.1" d="M12 2L3 7" />
 </svg>
 `;
 
