@@ -58,6 +58,7 @@
     "files": [
       "dist/**/*",
       "package.json",
+      "node_modules/**/*",
       "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}",
       "!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}",
       "!**/node_modules/*.d.ts",
@@ -78,12 +79,17 @@
       {
         "from": "node_modules/@img/sharp-libvips-darwin-arm64",
         "to": "app.asar.unpacked/node_modules/@img/sharp-libvips-darwin-arm64"
+      },
+      {
+        "from": "node_modules/electron-updater",
+        "to": "app.asar.unpacked/node_modules/electron-updater"
       }
     ],
     "asarUnpack": [
       "node_modules/sharp/**/*",
       "node_modules/@img/sharp-darwin-arm64/**/*",
-      "node_modules/@img/sharp-libvips-darwin-arm64/**/*"
+      "node_modules/@img/sharp-libvips-darwin-arm64/**/*",
+      "node_modules/electron-updater/**/*"
     ],
     "mac": {
       "category": "public.app-category.utilities",
