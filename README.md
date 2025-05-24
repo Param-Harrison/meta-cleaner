@@ -67,7 +67,7 @@ The app uses a modern, gradient-based shield icon with a checkmark, representing
 | 🎬 Video     | MP4, MOV, AVI, MKV, WebM               | `FFmpeg`, `ExifTool`       |
 | 🎧 Audio     | MP3, FLAC, WAV, M4A, OGG               | `mutagen`, `ffmpeg`        |
 | 🗜 Archives   | ZIP, RAR, 7Z – strip file comment tags | Custom parser              |
-| 💻 Code      | Remove author comments (optional v2)   | Regex only (manual toggle) |
+| 💻 Code      | Remove author comments (v2)            | Regex only (manual toggle) |
 
 ---
 
@@ -77,21 +77,27 @@ The app uses a modern, gradient-based shield icon with a checkmark, representing
 
 - Detect and list file types
 - Display icons + status (🟡 "Ready", ✅ "Cleaned")
+- Support for batch file processing
+- Clear all files option
 
 ### 2. **Clean Button**
 
 - One single `🧼 Clean Metadata` button
 - Supports bulk/batch instantly
 - Cleaned files saved with `-cleaned.ext` suffix in same folder
+- Processing status indicator
 
 ### 3. **Minimal UI Feedback**
 
 - List with filename + filetype + cleaning status
 - Green ✓ when cleaned
 - Red ❌ with tooltip if failed
+- File output path display
+- Error messages for failed operations
 
-### 4. **No Config Needed**
+### 4. **Settings & Theme**
 
+- Dark/Light mode toggle
 - Works out-of-the-box with smart defaults
 - "Auto overwrite" toggle in settings (advanced users only)
 
@@ -101,7 +107,7 @@ The app uses a modern, gradient-based shield icon with a checkmark, representing
 
 ```
 +------------------------------------------------+
-|        MetaCleaner 🔒   [ ⚙ Settings ]         |
+|        MetaCleaner 🔒   [ 🌙 Theme Toggle ]     |
 |------------------------------------------------|
 | 📁 Drag and drop any file here                 |
 |                                                |
@@ -118,16 +124,18 @@ The app uses a modern, gradient-based shield icon with a checkmark, representing
 - Font: System default sans-serif
 - CSS: Flexbox, hover states, light transitions
 - No external UI library
+- Responsive design for all screen sizes
 
 ---
 
 ## 🔐 Privacy & Performance
 
-| Requirement           | Why                                  |
-| --------------------- | ------------------------------------ |
-| 100% offline          | No data ever leaves machine          |
-| Fast local processing | Use native binaries (ExifTool, etc.) |
-| No login / tracking   | Privacy-first UX                     |
+| Requirement           | Why                                   |
+| --------------------- | ------------------------------------- |
+| 100% offline          | No data ever leaves machine           |
+| Fast local processing | Use native binaries (ExifTool, etc.)  |
+| No login / tracking   | Privacy-first UX                      |
+| Local file handling   | All processing done on user's machine |
 
 ---
 
@@ -139,15 +147,18 @@ The app uses a modern, gradient-based shield icon with a checkmark, representing
 | Drop password-protected doc | Skip + explain                       |
 | File with GPS metadata      | GPS stripped (verify via ExifTool)   |
 | Offline use (no network)    | Fully functional                     |
+| Invalid file types          | Clear error message displayed        |
+| Batch processing            | Progress indicator for each file     |
 
 ---
 
-## 🛠 Directory Structure Example
+## 🛠 Directory Structure
 
 ```
 /metacleaner
   /src
     /components
+      Icons.jsx
     /utils
       exif.js
       pdf.js
@@ -157,26 +168,41 @@ The app uses a modern, gradient-based shield icon with a checkmark, representing
       app.css
     App.jsx
     main.js
-package.json
+    preload.js
+  /scripts
+    generate-icons.js
+    copy-main.js
+  /build
+    /icons
+  /public
+  package.json
+  vite.config.js
 ```
 
 ---
 
 ## 🚀 Versioning Plan
 
-| Version | Features                         |
-| ------- | -------------------------------- |
-| v1.0    | Images, PDFs, DOCX               |
-| v1.1    | Add videos, audio, ZIP support   |
-| v1.2    | Settings, overwrite toggle       |
-| v1.3+   | Code comment stripper, dark mode |
+| Version | Features                       | Status      |
+| ------- | ------------------------------ | ----------- |
+| v1.0    | Images, PDFs, DOCX             | ✅ Complete |
+| v1.1    | Add videos, audio, ZIP support | ✅ Complete |
+| v1.2    | Settings, overwrite toggle     | ✅ Complete |
+| v1.3    | Dark mode, enhanced UI         | ✅ Complete |
+| v2.0    | Code comment stripper, CLI     | 🔄 Planned  |
 
 ---
 
 ## 💰 Monetization Plan (Optional)
 
-| Tier  | Features                           | Price         |
-| ----- | ---------------------------------- | ------------- |
-| Free  | 3 file limit / day                 | \$0           |
-| Pro   | All file types + batch + settings  | \$19 one-time |
-| Teams | License key manager + CLI exporter | \$199/year    |
+| Tier  | Features                           | Price         | Status  |
+| ----- | ---------------------------------- | ------------- | ------- |
+| Free  | All features, no limits            | \$0           | ✅ Live |
+| Pro   | Priority support + future features | \$19 one-time | 🔄 v2.0 |
+| Teams | License key manager + CLI exporter | \$199/year    | 🔄 v2.0 |
+
+---
+
+## 📝 License
+
+This project is private and unlicensed. All rights reserved.
