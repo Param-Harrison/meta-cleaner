@@ -1,30 +1,99 @@
-# Development
+# Development files
 .git
 .github
 .vscode
-node_modules/.cache
+.idea
+*.md
+*.txt
 *.log
+*.map
+*.test.*
+*.spec.*
+coverage
+.DS_Store
+
+# Build and cache directories
+dist
+build
+.cache
+.temp
+.tmp
+node_modules/.cache
+node_modules/.vite
+
+# Development dependencies
+node_modules/typescript
+node_modules/@types
+node_modules/date-fns
+node_modules/rxjs
+node_modules/tslib
+node_modules/ts-node
+node_modules/eslint*
+node_modules/prettier*
+node_modules/jest*
+node_modules/@testing-library*
+node_modules/rollup*
+node_modules/webpack*
+node_modules/babel*
+node_modules/@babel*
+
+# Package manager files
+node_modules/.pnpm
+node_modules/.yarn
+node_modules/.npm
+yarn.lock
+package-lock.json
+pnpm-lock.yaml
+
+# Source maps and minified files
+*.min.js
+*.min.css
+*.d.ts
+
+# Configuration files
+*.config.js
+*.config.json
+*.config.yml
+*.config.yaml
+.eslintrc*
+.prettierrc*
+.babelrc*
+tsconfig.json
+jest.config.js
+webpack.config.js
+rollup.config.js
+
+# Test files
+__tests__
+__mocks__
+__fixtures__
+test
+tests
+spec
+specs
+
+# Documentation
+docs
+doc
+examples
+demo
 
 # Build artifacts
-dist
 build/icons/icon.iconset
 
 # Source maps
 *.map
 
 # Tests
-__tests__
 *.test.js
 *.spec.js
 
 # Documentation
-*.md
 !README.md
-docs
+*.config.js
+!vite.config.js
 
 # Development configs
-.eslintrc*
-.prettierrc*
 .editorconfig
 .gitignore
 .env*
