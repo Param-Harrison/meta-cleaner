@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import './styles/app.css';
-import { ShieldIcon, SunIcon, MoonIcon, FileIcon, CheckIcon, ErrorIcon, LoadingIcon, FolderIcon, UploadIcon } from './components/Icons';
+import { ShieldIcon, SunIcon, MoonIcon, FileIcon, CheckIcon, ErrorIcon, LoadingIcon, FolderIcon, UploadIcon, CloseIcon } from './components/Icons';
 
 function App() {
   const [files, setFiles] = useState([]);
@@ -83,6 +83,14 @@ function App() {
     setIsProcessing(false);
   }, [files]);
 
+  const handleRemoveFile = useCallback((filePath) => {
+    setFiles(prev => prev.filter(file => file.path !== filePath));
+  }, []);
+
+  const handleClearAll = useCallback(() => {
+    setFiles([]);
+  }, []);
+
   const getStatusIcon = (status) => {
     switch (status) {
       case 'ready':
@@ -110,7 +118,10 @@ function App() {
       <header>
         <h1>
           <ShieldIcon className="icon" />
-          MetaCleaner
+          <span className="logo-text">
+            <span className="logo-primary">Meta</span>
+            <span className="logo-secondary">Cleaner</span>
+          </span>
         </h1>
         <button className="theme-toggle" onClick={toggleTheme} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
           {theme === 'light' ? <MoonIcon className="icon" /> : <SunIcon className="icon" />}
@@ -145,6 +156,20 @@ function App() {
         
         {files.length > 0 && (
           <div className="file-list">
+            <div className="file-list-header">
+              <div className="file-list-title">
+                <h2>Files</h2>
+                <span className="file-count">{files.length} {files.length === 1 ? 'file' : 'files'}</span>
+              </div>
+              <button 
+                className="clear-all-button"
+                onClick={handleClearAll}
+                title="Remove all files"
+              >
+                <CloseIcon className="icon" />
+                <span>Clear All Files</span>
+              </button>
+            </div>
             {files.map((file, index) => (
               <div key={index} className="file-item" data-status={file.status}>
                 <div className="file-info">
@@ -160,9 +185,22 @@ function App() {
                     <span className="file-error">{file.error}</span>
                   )}
                 </div>
-                <span className="file-status" title={file.error || ''}>
-                  {getStatusIcon(file.status)}
-                </span>
+                <div className="file-actions">
+                  <span className="file-status" title={file.error || ''}>
+                    {getStatusIcon(file.status)}
+                  </span>
+                  <button 
+                    className="remove-file-button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRemoveFile(file.path);
+                    }}
+                    title="Remove file"
+                  >
+                    <CloseIcon className="icon" />
+                    <span className="remove-text">Remove</span>
+                  </button>
+                </div>
               </div>
             ))}
             

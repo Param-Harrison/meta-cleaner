@@ -1,9 +1,12 @@
 import React from 'react';
 
 export const ShieldIcon = ({ className = '' }) => (
-  <svg className={className} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+  <svg className={className} viewBox="0 0 24 26" xmlns="http://www.w3.org/2000/svg">
     <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" />
     <path d="M9 12l2 2 4-4" />
+    <path d="M12 2v20" strokeWidth="0.5" strokeDasharray="2 2" />
+    <path d="M3 7h18" strokeWidth="0.5" strokeDasharray="2 2" />
+    <path d="M3 13h18" strokeWidth="0.5" strokeDasharray="2 2" />
   </svg>
 );
 
