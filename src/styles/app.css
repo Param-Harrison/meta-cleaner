@@ -46,7 +46,7 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 body {
@@ -54,7 +54,7 @@ body {
   line-height: 1.5;
   color: var(--text-primary);
   background: var(--bg-primary);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .app {
@@ -133,9 +133,9 @@ h1:hover .icon {
   border: 1px solid var(--border-color);
   color: var(--text-primary);
   padding: 0.75rem;
-  border-radius: 1rem;
+  border-radius: 0.75rem;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -165,11 +165,33 @@ main {
   margin: 0 auto;
 }
 
+.app-description {
+  text-align: center;
+  margin-bottom: 2.5rem;
+  padding: 0 1rem;
+}
+
+.description-main {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.75rem;
+  line-height: 1.4;
+}
+
+.description-sub {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
 .drop-zone {
   background: var(--bg-secondary);
   border: 2px dashed var(--border-color);
-  border-radius: 1.5rem;
-  padding: 4rem 2rem;
+  border-radius: 1rem;
+  padding: 3.5rem 2rem;
   text-align: center;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -218,16 +240,17 @@ main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.25rem;
+  gap: 1rem;
   position: relative;
   z-index: 1;
 }
 
 .drop-zone .icon-lg {
-  width: 4rem;
-  height: 4rem;
+  width: 3.5rem;
+  height: 3.5rem;
   color: var(--accent-color);
   transition: transform 0.3s ease;
+  margin-bottom: 0.5rem;
 }
 
 .drop-zone:hover .icon-lg {
@@ -246,12 +269,19 @@ main {
   color: var(--text-primary);
 }
 
+.drop-zone-hint {
+  font-size: 0.95rem !important;
+  color: var(--text-secondary);
+  opacity: 0.8;
+  margin-top: 0.25rem !important;
+}
+
 .browse-button {
   background: var(--gradient-primary);
   color: white;
   border: none;
-  padding: 1rem 2rem;
-  border-radius: 1rem;
+  padding: 0.875rem 1.75rem;
+  border-radius: 0.75rem;
   font-size: 1.1rem;
   font-weight: 600;
   cursor: pointer;
@@ -259,7 +289,7 @@ main {
   align-items: center;
   gap: 0.75rem;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  margin-top: 0.5rem;
+  margin-top: 1rem;
   box-shadow: var(--shadow-sm);
   position: relative;
   overflow: hidden;
@@ -424,7 +454,7 @@ main {
   border: 1px solid var(--border-color);
   color: var(--text-secondary);
   padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -474,7 +504,7 @@ main {
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  transition: all 0.2s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   margin-top: 1.5rem;
   width: 100%;
   box-shadow: var(--shadow-sm);
@@ -554,6 +584,14 @@ main {
   .drop-zone {
     padding: 2.5rem 1.5rem;
   }
+
+  .description-main {
+    font-size: 1.25rem;
+  }
+
+  .description-sub {
+    font-size: 1rem;
+  }
 }
 
 @media (max-width: 640px) {
@@ -577,6 +615,18 @@ main {
 
   .file-item {
     padding: 1rem;
+  }
+
+  .app-description {
+    margin-bottom: 2rem;
+  }
+
+  .description-main {
+    font-size: 1.1rem;
+  }
+
+  .description-sub {
+    font-size: 0.95rem;
   }
 }
 

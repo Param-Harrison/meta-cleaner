@@ -129,6 +129,11 @@ function App() {
       </header>
       
       <main>
+        <div className="app-description">
+          <p className="description-main">Remove hidden metadata from your files with one click</p>
+          <p className="description-sub">Protect your privacy by cleaning EXIF data, author info, and other hidden metadata from images, PDFs, videos, and more.</p>
+        </div>
+
         <input
           type="file"
           ref={fileInputRef}
@@ -147,6 +152,7 @@ function App() {
           <div className="drop-zone-content">
             <FolderIcon className="icon icon-lg" />
             <p>Drag and drop any file here</p>
+            <p className="drop-zone-hint">Supports images, PDFs, videos, and audio files</p>
             <button className="browse-button">
               <UploadIcon className="icon" />
               Browse Files
