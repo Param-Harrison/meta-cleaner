@@ -1,207 +1,146 @@
-## 🧼 MetaCleaner – Requirements Doc (Supports All File Types)
+# 🧼 MetaCleaner
 
-### ✅ Core Goal
+A privacy-first desktop app that removes metadata from all major file types with one click.
 
-A **beautiful, offline desktop app** that removes **hidden metadata** from any common file — in **one click**, with **zero learning curve**, **no internet**, and **great UX**.
+## ✨ Features
 
----
+- 🚀 **One-Click Cleaning**: Remove metadata from any file with a single click
+- 🔒 **Privacy First**: 100% offline processing, no data leaves your machine
+- 🎯 **Wide Format Support**: Images, Documents, Videos, Audio, Archives
+- 🌓 **Modern UI**: Clean interface with dark/light mode
+- 🔄 **Auto Updates**: Automatic version updates and notifications
 
-## 💻 Platform & Stack
+## 📦 Installation
 
-| Part           | Tech                                                  |
-| -------------- | ----------------------------------------------------- |
-| Shell          | Electron                                              |
-| UI             | React + Plain CSS                                     |
-| Metadata Tools | `ExifTool`, `FFmpeg`, `pdf-lib`, `mutagen`, `unoconv` |
-| File I/O       | Node.js `fs`, `child_process`                         |
-| Packaging      | Electron Builder                                      |
+Download the latest release for your platform:
 
----
+- [macOS (.dmg)](https://github.com/Param-Harrison/meta-cleaner/releases/latest)
+- [Windows (.exe)](https://github.com/Param-Harrison/meta-cleaner/releases/latest)
+- [Linux (.AppImage)](https://github.com/Param-Harrison/meta-cleaner/releases/latest)
 
-## 🚀 Building & Distribution
+## 🛠 Development
 
 ### Prerequisites
 
-- Node.js (v16 or higher)
-- npm (v7 or higher)
-- For macOS builds: Xcode Command Line Tools
-- For Windows builds: Windows 10/11
-- For Linux builds: AppImage dependencies
+- Node.js (v16+)
+- npm (v7+)
+- Platform-specific build tools:
+  - macOS: Xcode Command Line Tools
+  - Windows: Windows 10/11
+  - Linux: AppImage dependencies
 
-### Build Commands
+### Required Setup for Distribution
+
+#### macOS
+
+1. Apple Developer Account ($99/year)
+2. Create an App-Specific Password:
+   - Go to Apple ID settings
+   - Security > App-Specific Passwords
+   - Create password for electron-builder
+3. Create certificates:
+
+   ```bash
+   # Install certificate manager
+   npm install -g electron-osx-sign
+
+   # Create certificates
+   electron-osx-sign --identity "Developer ID Application: Your Name (TEAM_ID)"
+   ```
+
+#### Windows
+
+1. Code Signing Certificate:
+   - Purchase from DigiCert, Sectigo, or similar
+   - Install in Windows Certificate Store
+2. Set environment variables:
+   ```bash
+   set CSC_LINK=path\to\certificate.pfx
+   set CSC_KEY_PASSWORD=your_password
+   ```
+
+#### Linux
+
+1. GPG Key for signing:
+
+   ```bash
+   # Generate GPG key
+   gpg --full-generate-key
+
+   # Export public key
+   gpg --export --armor your@email.com > public.key
+   ```
+
+### Setup
 
 ```bash
 # Install dependencies
 npm install
 
-# Generate app icons (automatically runs before build)
-npm run generate-icons
+# Start development server
+npm run dev
 
-# Build for specific platform
-npm run build:mac     # macOS (.dmg, .zip)
-npm run build:win     # Windows (.exe, portable)
-npm run build:linux   # Linux (.AppImage, .deb)
-
-# Build for all platforms
-npm run build:all
+# Build for your platform
+npm run build:mac     # macOS
+npm run build:win     # Windows
+npm run build:linux   # Linux
 ```
 
-### Build Output
+### Version Management
 
-- macOS: `.dmg` installer and `.zip` archive
-- Windows: NSIS installer (`.exe`) and portable executable
-- Linux: `.AppImage` and `.deb` package
-
-### App Icons
-
-The app uses a modern, gradient-based shield icon with a checkmark, representing security and verification. Icons are automatically generated for all platforms using the included `generate-icons.js` script.
-
----
-
-## 🧩 Supported File Types (All Core Use Cases)
-
-| Type         | Formats                                | Tool Used                  |
-| ------------ | -------------------------------------- | -------------------------- |
-| 📷 Images    | JPG, PNG, WebP, HEIC, TIFF             | `ExifTool`                 |
-| 📄 Documents | PDF, DOCX, PPTX, XLSX, ODT, RTF        | `pdf-lib`, `unoconv`       |
-| 🎬 Video     | MP4, MOV, AVI, MKV, WebM               | `FFmpeg`, `ExifTool`       |
-| 🎧 Audio     | MP3, FLAC, WAV, M4A, OGG               | `mutagen`, `ffmpeg`        |
-| 🗜 Archives   | ZIP, RAR, 7Z – strip file comment tags | Custom parser              |
-| 💻 Code      | Remove author comments (v2)            | Regex only (manual toggle) |
-
----
-
-## 🧠 UX Features (No Bloat)
-
-### 1. **Drag-and-Drop Any File(s)**
-
-- Detect and list file types
-- Display icons + status (🟡 "Ready", ✅ "Cleaned")
-- Support for batch file processing
-- Clear all files option
-
-### 2. **Clean Button**
-
-- One single `🧼 Clean Metadata` button
-- Supports bulk/batch instantly
-- Cleaned files saved with `-cleaned.ext` suffix in same folder
-- Processing status indicator
-
-### 3. **Minimal UI Feedback**
-
-- List with filename + filetype + cleaning status
-- Green ✓ when cleaned
-- Red ❌ with tooltip if failed
-- File output path display
-- Error messages for failed operations
-
-### 4. **Settings & Theme**
-
-- Dark/Light mode toggle
-- Works out-of-the-box with smart defaults
-- "Auto overwrite" toggle in settings (advanced users only)
-
----
-
-## 🎨 Simple UI Layout (Plain CSS)
-
-```
-+------------------------------------------------+
-|        MetaCleaner 🔒   [ 🌙 Theme Toggle ]     |
-|------------------------------------------------|
-| 📁 Drag and drop any file here                 |
-|                                                |
-| + [ file1.jpg ]      🟡 Ready                  |
-| + [ video.mp4 ]      🟡 Ready                  |
-| + [ report.pdf ]     🟡 Ready                  |
-|                                                |
-|             [🧼 Clean Metadata]                |
-|                                                |
-| ✅ Cleaned files saved as -cleaned.ext         |
-+------------------------------------------------+
+```bash
+# Release a new version
+npm run release:patch  # Bug fixes (0.0.x)
+npm run release:minor  # New features (0.x.0)
+npm run release:major  # Breaking changes (x.0.0)
 ```
 
-- Font: System default sans-serif
-- CSS: Flexbox, hover states, light transitions
-- No external UI library
-- Responsive design for all screen sizes
+### Environment Setup
 
----
+Create a `.env` file in the project root:
 
-## 🔐 Privacy & Performance
+```env
+# GitHub
+GH_TOKEN=your_github_token
 
-| Requirement           | Why                                   |
-| --------------------- | ------------------------------------- |
-| 100% offline          | No data ever leaves machine           |
-| Fast local processing | Use native binaries (ExifTool, etc.)  |
-| No login / tracking   | Privacy-first UX                      |
-| Local file handling   | All processing done on user's machine |
+# macOS
+CSC_LINK=path/to/certificate.p12
+CSC_KEY_PASSWORD=your_password
+APPLE_ID=your@email.com
+APPLE_ID_PASSWORD=app_specific_password
 
----
+# Windows
+CSC_LINK=path/to/certificate.pfx
+CSC_KEY_PASSWORD=your_password
 
-## 🧪 Test Cases
+# Linux
+GPG_PRIVATE_KEY=your_private_key
+```
 
-| Scenario                    | Expected Outcome                     |
-| --------------------------- | ------------------------------------ |
-| Drop 50 files (mixed types) | All cleaned or error shown if failed |
-| Drop password-protected doc | Skip + explain                       |
-| File with GPS metadata      | GPS stripped (verify via ExifTool)   |
-| Offline use (no network)    | Fully functional                     |
-| Invalid file types          | Clear error message displayed        |
-| Batch processing            | Progress indicator for each file     |
+## 📁 Supported File Types
 
----
+| Type      | Formats                         |
+| --------- | ------------------------------- |
+| 📷 Images | JPG, PNG, WebP, HEIC, TIFF      |
+| 📄 Docs   | PDF, DOCX, PPTX, XLSX, ODT, RTF |
+| 🎬 Video  | MP4, MOV, AVI, MKV, WebM        |
+| 🎧 Audio  | MP3, FLAC, WAV, M4A, OGG        |
+| 🗜 Archive | ZIP, RAR, 7Z                    |
 
-## 🛠 Directory Structure
+## 🔧 Project Structure
 
 ```
 /metacleaner
   /src
-    /components
-      Icons.jsx
-    /utils
-      exif.js
-      pdf.js
-      video.js
-      audio.js
-    /styles
-      app.css
-    App.jsx
-    main.js
-    preload.js
-  /scripts
-    generate-icons.js
-    copy-main.js
-  /build
-    /icons
-  /public
-  package.json
-  vite.config.js
+    /components    # React components
+    /utils        # File processing utilities
+    /styles       # CSS styles
+    main.js       # Electron main process
+    preload.js    # Preload scripts
+  /scripts        # Build scripts
+  /build          # Build resources
+  /public         # Static assets
 ```
-
----
-
-## 🚀 Versioning Plan
-
-| Version | Features                       | Status      |
-| ------- | ------------------------------ | ----------- |
-| v1.0    | Images, PDFs, DOCX             | ✅ Complete |
-| v1.1    | Add videos, audio, ZIP support | ✅ Complete |
-| v1.2    | Settings, overwrite toggle     | ✅ Complete |
-| v1.3    | Dark mode, enhanced UI         | ✅ Complete |
-| v2.0    | Code comment stripper, CLI     | 🔄 Planned  |
-
----
-
-## 💰 Monetization Plan (Optional)
-
-| Tier  | Features                           | Price         | Status  |
-| ----- | ---------------------------------- | ------------- | ------- |
-| Free  | All features, no limits            | \$0           | ✅ Live |
-| Pro   | Priority support + future features | \$19 one-time | 🔄 v2.0 |
-| Teams | License key manager + CLI exporter | \$199/year    | 🔄 v2.0 |
-
----
 
 ## 📝 License
 

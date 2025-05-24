@@ -14,13 +14,18 @@
     "copy-main": "node scripts/copy-main.js",
     "build:mac": "npm run generate-icons && npm run build && npm run copy-main && electron-builder --mac",
     "build:win": "npm run generate-icons && npm run build && electron-builder --win",
-    "build:linux": "npm run generate-icons && npm run build && electron-builder --linux"
+    "build:linux": "npm run generate-icons && npm run build && electron-builder --linux",
+    "release:patch": "npm version patch && npm run build:all",
+    "release:minor": "npm version minor && npm run build:all",
+    "release:major": "npm version major && npm run build:all",
+    "build:all": "npm run build:mac && npm run build:win && npm run build:linux"
   },
   "author": "",
   "license": "UNLICENSED",
   "dependencies": {
     "@img/sharp-darwin-arm64": "^0.34.2",
     "@img/sharp-libvips-darwin-arm64": "^1.1.0",
+    "electron-updater": "^6.1.7",
     "ffmpeg-static": "^5.2.0",
     "music-metadata": "^7.13.0",
     "pdf-lib": "^1.17.1",
@@ -45,6 +50,11 @@
   "build": {
     "appId": "com.metacleaner.app",
     "productName": "Meta Cleaner",
+    "publish": [{
+      "provider": "github",
+      "owner": "Param-Harrison",
+      "repo": "meta-cleaner"
+    }],
     "files": [
       "dist/**/*",
       "package.json",

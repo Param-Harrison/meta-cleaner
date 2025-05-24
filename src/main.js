@@ -1,5 +1,6 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
+const { autoUpdater } = require('electron-updater');
 
 // Set the correct path for native modules
 if (app.isPackaged) {
@@ -13,6 +14,10 @@ const { processFile } = require(path.join(__dirname, 'main/fileProcessor'));
 const isDev = !app.isPackaged;
 
 let mainWindow;
+
+// Configure auto-updater
+autoUpdater.autoDownload = false;
+autoUpdater.autoInstallOnAppQuit = true;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -52,6 +57,31 @@ function createWindow() {
   });
 }
 
+// Auto-updater events
+autoUpdater.on('checking-for-update', () => {
+  mainWindow?.webContents.send('update-status', 'checking-for-update');
+});
+
+autoUpdater.on('update-available', (info) => {
+  mainWindow?.webContents.send('update-status', 'update-available', info);
+});
+
+autoUpdater.on('update-not-available', (info) => {
+  mainWindow?.webContents.send('update-status', 'update-not-available', info);
+});
+
+autoUpdater.on('error', (err) => {
+  mainWindow?.webContents.send('update-status', 'error', err);
+});
+
+autoUpdater.on('download-progress', (progressObj) => {
+  mainWindow?.webContents.send('update-status', 'download-progress', progressObj);
+});
+
+autoUpdater.on('update-downloaded', (info) => {
+  mainWindow?.webContents.send('update-status', 'update-downloaded', info);
+});
+
 // IPC Handlers
 ipcMain.handle('process-file', async (event, filepath) => {
   try {
@@ -65,8 +95,28 @@ ipcMain.handle('process-file', async (event, filepath) => {
   }
 });
 
+// Add update-related IPC handlers
+ipcMain.handle('check-for-updates', () => {
+  if (!isDev) {
+    autoUpdater.checkForUpdates();
+  }
+});
+
+ipcMain.handle('download-update', () => {
+  autoUpdater.downloadUpdate();
+});
+
+ipcMain.handle('install-update', () => {
+  autoUpdater.quitAndInstall();
+});
+
 // Create window when Electron is ready
-app.whenReady().then(createWindow);
+app.whenReady().then(() => {
+  createWindow();
+  if (!isDev) {
+    autoUpdater.checkForUpdates();
+  }
+});
 
 // Quit when all windows are closed
 app.on('window-all-closed', () => {
