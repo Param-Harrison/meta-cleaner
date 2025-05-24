@@ -5,8 +5,22 @@ const { readFile, writeFile, access } = require('fs/promises');
 const sharp = require('sharp');
 const ffmpeg = require('ffmpeg-static');
 const path = require('path');
+const { execFile } = require('child_process');
+const execFileAsync = promisify(execFile);
+const { Document, Packer, Paragraph } = require('docx');
+const XLSX = require('xlsx');
 
 const execAsync = promisify(exec);
+
+// Check if LibreOffice is installed
+const checkLibreOffice = async () => {
+  try {
+    await execAsync('which soffice');
+    return true;
+  } catch (error) {
+    return false;
+  }
+};
 
 // Helper to get file extension
 const getFileExtension = (filename) => path.extname(filename).toLowerCase();
@@ -98,8 +112,8 @@ const cleanAudioMetadata = async (filepath) => {
       throw new Error(`Cannot write to directory: ${dir}`);
     }
     
-    // Use ffmpeg to strip all metadata
-    await execAsync(`${ffmpeg} -i "${filepath}" -map_metadata -1 -c:a copy "${outputPath}"`);
+    // Use ffmpeg to strip all metadata and ensure high quality
+    await execAsync(`${ffmpeg} -i "${filepath}" -map_metadata -1 -c:a copy -vn "${outputPath}"`);
     
     console.log('Successfully saved cleaned audio to:', outputPath);
     return { success: true, outputPath };
@@ -109,7 +123,7 @@ const cleanAudioMetadata = async (filepath) => {
   }
 };
 
-// Video processing
+// Video processing with enhanced metadata removal
 const cleanVideoMetadata = async (filepath) => {
   try {
     const outputPath = getCleanedFilename(filepath);
@@ -119,14 +133,126 @@ const cleanVideoMetadata = async (filepath) => {
       throw new Error(`Cannot write to directory: ${dir}`);
     }
     
-    // Use ffmpeg to strip all metadata
-    await execAsync(`${ffmpeg} -i "${filepath}" -map_metadata -1 -c:v copy -c:a copy "${outputPath}"`);
+    // Enhanced ffmpeg command to handle more video formats and ensure quality
+    const ffmpegArgs = [
+      '-i', filepath,
+      '-map_metadata', '-1',  // Remove all metadata
+      '-metadata', 'title=',  // Clear title
+      '-metadata', 'artist=', // Clear artist
+      '-metadata', 'album=',  // Clear album
+      '-metadata', 'date=',   // Clear date
+      '-metadata', 'comment=', // Clear comments
+      '-c:v', 'copy',        // Copy video stream without re-encoding
+      '-c:a', 'copy',        // Copy audio stream without re-encoding
+      '-movflags', '+faststart', // Optimize for web playback
+      outputPath
+    ];
+    
+    await execFileAsync(ffmpeg, ffmpegArgs);
     
     console.log('Successfully saved cleaned video to:', outputPath);
     return { success: true, outputPath };
   } catch (error) {
     console.error('Error cleaning video:', error);
     throw new Error(`Failed to clean video metadata: ${error.message}`);
+  }
+};
+
+// Document processing (DOCX, XLSX, etc.)
+const cleanDocumentMetadata = async (filepath) => {
+  try {
+    const outputPath = getCleanedFilename(filepath);
+    const dir = path.dirname(outputPath);
+    const ext = getFileExtension(filepath);
+    
+    if (!await ensureDirectoryWritable(dir)) {
+      throw new Error(`Cannot write to directory: ${dir}`);
+    }
+
+    // Read the file content
+    const fileContent = await readFile(filepath);
+
+    switch (ext) {
+      case '.docx': {
+        // Create a new document
+        const doc = new Document({
+          sections: [{
+            properties: {},
+            children: []
+          }]
+        });
+
+        // For DOCX, we'll use a simpler approach by copying the content
+        // without the metadata sections
+        const tempDir = path.join(dir, 'temp_clean_' + Date.now());
+        await execAsync(`mkdir -p "${tempDir}"`);
+        
+        try {
+          // Extract the DOCX
+          await execAsync(`unzip -q "${filepath}" -d "${tempDir}"`);
+          
+          // Remove metadata files
+          await execAsync(`rm -f "${tempDir}/docProps/core.xml" "${tempDir}/docProps/app.xml"`);
+          
+          // Create new DOCX
+          await execAsync(`cd "${tempDir}" && zip -r "${outputPath}" .`);
+        } finally {
+          // Clean up
+          await execAsync(`rm -rf "${tempDir}"`);
+        }
+        break;
+      }
+
+      case '.xlsx': {
+        // Read the workbook
+        const workbook = XLSX.read(fileContent, { type: 'buffer' });
+        
+        // Create a new workbook without metadata
+        const newWorkbook = XLSX.utils.book_new();
+        
+        // Copy each sheet
+        workbook.SheetNames.forEach(sheetName => {
+          const worksheet = workbook.Sheets[sheetName];
+          XLSX.utils.book_append_sheet(newWorkbook, worksheet, sheetName);
+        });
+        
+        // Write the new workbook
+        const buffer = XLSX.write(newWorkbook, { type: 'buffer', bookType: 'xlsx' });
+        await writeFile(outputPath, buffer);
+        break;
+      }
+
+      case '.pptx': {
+        // For PPTX, we'll use a simpler approach by copying the content
+        // without the metadata sections
+        const tempDir = path.join(dir, 'temp_clean_' + Date.now());
+        await execAsync(`mkdir -p "${tempDir}"`);
+        
+        try {
+          // Extract the PPTX
+          await execAsync(`unzip -q "${filepath}" -d "${tempDir}"`);
+          
+          // Remove metadata files
+          await execAsync(`rm -f "${tempDir}/docProps/core.xml" "${tempDir}/docProps/app.xml"`);
+          
+          // Create new PPTX
+          await execAsync(`cd "${tempDir}" && zip -r "${outputPath}" .`);
+        } finally {
+          // Clean up
+          await execAsync(`rm -rf "${tempDir}"`);
+        }
+        break;
+      }
+
+      default:
+        throw new Error(`Unsupported document format: ${ext}`);
+    }
+
+    console.log('Successfully saved cleaned document to:', outputPath);
+    return { success: true, outputPath };
+  } catch (error) {
+    console.error('Error cleaning document:', error);
+    throw new Error(`Failed to clean document metadata: ${error.message}`);
   }
 };
 
@@ -144,6 +270,8 @@ const processFile = async (filepath) => {
       case '.png':
       case '.webp':
       case '.tiff':
+      case '.gif':
+      case '.bmp':
         return await cleanImageMetadata(filepath);
         
       case '.pdf':
@@ -154,6 +282,8 @@ const processFile = async (filepath) => {
       case '.flac':
       case '.m4a':
       case '.ogg':
+      case '.aac':
+      case '.wma':
         return await cleanAudioMetadata(filepath);
         
       case '.mp4':
@@ -161,7 +291,16 @@ const processFile = async (filepath) => {
       case '.avi':
       case '.mkv':
       case '.webm':
+      case '.wmv':
+      case '.flv':
+      case '.m4v':
+      case '.3gp':
         return await cleanVideoMetadata(filepath);
+        
+      case '.docx':
+      case '.xlsx':
+      case '.pptx':
+        return await cleanDocumentMetadata(filepath);
         
       default:
         throw new Error(`Unsupported file type: ${ext}`);
