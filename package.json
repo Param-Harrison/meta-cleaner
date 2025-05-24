@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "generate-icons": "node scripts/generate-icons.js",
     "electron-build": "npm run generate-icons && npm run build && electron-builder",
-    "build:mac": "npm run generate-icons && npm run build && electron-builder --mac",
+    "copy-main": "node scripts/copy-main.js",
+    "build:mac": "npm run generate-icons && npm run build && npm run copy-main && electron-builder --mac",
     "build:win": "npm run generate-icons && npm run build && electron-builder --win",
     "build:linux": "npm run generate-icons && npm run build && electron-builder --linux"
   },
@@ -43,7 +44,6 @@
     "appId": "com.metacleaner.app",
     "productName": "Meta Cleaner",
     "files": [
-      "src/**/*",
       "dist/**/*",
       "package.json"
     ],
@@ -66,27 +66,33 @@
       "category": "public.app-category.utilities",
       "icon": "build/icons/icon.icns",
       "target": [
-        "dmg",
-        "zip"
-      ]
+        "dmg"
+      ],
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist"
     },
     "win": {
       "target": [
-        "nsis",
-        "portable"
+        "nsis"
       ],
       "icon": "build/icons/icon.ico"
     },
     "linux": {
       "target": [
-        "AppImage",
-        "deb"
+        "AppImage"
       ],
       "icon": "build/icons",
       "category": "Utility"
     },
     "asar": true,
-    "compression": "maximum"
+    "compression": "maximum",
+    "removePackageScripts": true,
+    "removePackageKeywords": true,
+    "extraMetadata": {
+      "main": "dist/main.js"
+    }
   },
   "overrides": {
     "glob": "^10.3.10"

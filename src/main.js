@@ -34,7 +34,7 @@ function createWindow() {
     mainWindow.webContents.openDevTools();
   } else {
     // In production mode, load the built files
-    const htmlPath = path.join(__dirname, '../index.html');
+    const htmlPath = path.join(__dirname, 'index.html');
     console.log('Loading HTML from:', htmlPath);
     mainWindow.loadFile(htmlPath).catch(err => {
       console.error('Failed to load HTML file:', err);
