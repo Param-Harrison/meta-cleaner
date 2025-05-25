@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const path = require('path');
 
 // Set the correct path for native modules
@@ -63,7 +63,7 @@ function createWindow() {
   });
 }
 
-// Auto-updater events
+// Enhanced Auto-updater events
 if (autoUpdater) {
   autoUpdater.on('checking-for-update', () => {
     mainWindow?.webContents.send('update-status', 'checking-for-update');
@@ -71,6 +71,16 @@ if (autoUpdater) {
 
   autoUpdater.on('update-available', (info) => {
     mainWindow?.webContents.send('update-status', 'update-available', info);
+    dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: 'Update Available',
+      message: `Version ${info.version} is available. Would you like to download it now?`,
+      buttons: ['Yes', 'No']
+    }).then(({ response }) => {
+      if (response === 0) {
+        autoUpdater.downloadUpdate();
+      }
+    });
   });
 
   autoUpdater.on('update-not-available', (info) => {
@@ -79,6 +89,7 @@ if (autoUpdater) {
 
   autoUpdater.on('error', (err) => {
     mainWindow?.webContents.send('update-status', 'error', err);
+    dialog.showErrorBox('Update Error', `An error occurred while checking for updates: ${err.message}`);
   });
 
   autoUpdater.on('download-progress', (progressObj) => {
@@ -87,6 +98,16 @@ if (autoUpdater) {
 
   autoUpdater.on('update-downloaded', (info) => {
     mainWindow?.webContents.send('update-status', 'update-downloaded', info);
+    dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: 'Update Ready',
+      message: `Version ${info.version} has been downloaded. Restart the application to apply the updates.`,
+      buttons: ['Restart', 'Later']
+    }).then(({ response }) => {
+      if (response === 0) {
+        autoUpdater.quitAndInstall();
+      }
+    });
   });
 }
 
@@ -125,8 +146,11 @@ ipcMain.handle('install-update', () => {
 // Create window when Electron is ready
 app.whenReady().then(() => {
   createWindow();
+  // Check for updates on app start
   if (!isDev && autoUpdater) {
-    autoUpdater.checkForUpdates();
+    autoUpdater.checkForUpdates().catch(err => {
+      console.error('Failed to check for updates:', err);
+    });
   }
 });
 
