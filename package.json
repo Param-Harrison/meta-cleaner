@@ -25,23 +25,23 @@
   "dependencies": {
     "@img/sharp-darwin-arm64": "^0.34.2",
     "@img/sharp-libvips-darwin-arm64": "^1.1.0",
-    "electron-updater": "^6.1.7",
-    "ffmpeg-static": "^5.2.0",
-    "music-metadata": "^7.13.0",
-    "pdf-lib": "^1.17.1",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "sharp": "^0.34.2",
-    "officegen": "^0.6.5",
     "docx": "^8.5.0",
+    "electron-updater": "^6.6.2",
+    "ffmpeg-static": "^5.2.0",
+    "music-metadata": "^7.14.0",
+    "officegen": "^0.6.5",
+    "pdf-lib": "^1.17.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "sharp": "^0.34.2",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.2.1",
+    "@vitejs/plugin-react": "^4.5.0",
     "concurrently": "^8.2.2",
     "cross-env": "^7.0.3",
-    "electron": "^29.1.0",
-    "electron-builder": "^24.9.1",
+    "electron": "^29.4.6",
+    "electron-builder": "^24.13.3",
     "rimraf": "^6.0.1",
     "terser": "^5.39.2",
     "vite": "^6.3.5",
@@ -50,11 +50,13 @@
   "build": {
     "appId": "com.metacleaner.app",
     "productName": "Meta Cleaner",
-    "publish": [{
-      "provider": "github",
-      "owner": "Param-Harrison",
-      "repo": "meta-cleaner"
-    }],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Param-Harrison",
+        "repo": "meta-cleaner"
+      }
+    ],
     "files": [
       "dist/**/*",
       "package.json",
