@@ -7,7 +7,7 @@ const ffmpeg = require('ffmpeg-static');
 const path = require('path');
 const { execFile } = require('child_process');
 const execFileAsync = promisify(execFile);
-const { Document, Packer, Paragraph } = require('docx');
+const { Document } = require('docx');
 const XLSX = require('xlsx');
 
 const execAsync = promisify(exec);

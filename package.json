@@ -20,7 +20,7 @@
     "release:major": "npm version major && npm run build:all",
     "build:all": "npm run build:mac && npm run build:win && npm run build:linux"
   },
-  "author": "",
+  "author": "Param Harrison",
   "license": "UNLICENSED",
   "dependencies": {
     "@img/sharp-darwin-arm64": "^0.34.2",
