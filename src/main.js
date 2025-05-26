@@ -71,16 +71,8 @@ if (autoUpdater) {
 
   autoUpdater.on('update-available', (info) => {
     mainWindow?.webContents.send('update-status', 'update-available', info);
-    dialog.showMessageBox(mainWindow, {
-      type: 'info',
-      title: 'Update Available',
-      message: `Version ${info.version} is available. Would you like to download it now?`,
-      buttons: ['Yes', 'No']
-    }).then(({ response }) => {
-      if (response === 0) {
-        autoUpdater.downloadUpdate();
-      }
-    });
+    // Silently start download when update is available
+    autoUpdater.downloadUpdate();
   });
 
   autoUpdater.on('update-not-available', (info) => {
@@ -89,7 +81,8 @@ if (autoUpdater) {
 
   autoUpdater.on('error', (err) => {
     mainWindow?.webContents.send('update-status', 'error', err);
-    dialog.showErrorBox('Update Error', `An error occurred while checking for updates: ${err.message}`);
+    // Silently handle errors without showing dialog
+    console.warn('Update error:', err.message);
   });
 
   autoUpdater.on('download-progress', (progressObj) => {
@@ -98,10 +91,11 @@ if (autoUpdater) {
 
   autoUpdater.on('update-downloaded', (info) => {
     mainWindow?.webContents.send('update-status', 'update-downloaded', info);
+    // Show a simple notification instead of dialog
     dialog.showMessageBox(mainWindow, {
       type: 'info',
       title: 'Update Ready',
-      message: `Version ${info.version} has been downloaded. Restart the application to apply the updates.`,
+      message: 'A new version is ready to install. Would you like to restart now?',
       buttons: ['Restart', 'Later']
     }).then(({ response }) => {
       if (response === 0) {
