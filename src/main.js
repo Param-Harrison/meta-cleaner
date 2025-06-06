@@ -37,7 +37,8 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       webSecurity: false,
       allowRunningInsecureContent: true,
-      devTools: isDev // Only enable dev tools in development
+      sandbox: true,
+      devTools: isDev // Only enable dev tools in development mode
     },
     titleBarStyle: 'hiddenInset',
     backgroundColor: '#ffffff'
@@ -68,6 +69,9 @@ function createWindow() {
         event.preventDefault();
       }
       if (input.control && input.key.toLowerCase() === 'u') {
+        event.preventDefault();
+      }
+      if (input.f12) {
         event.preventDefault();
       }
     });
