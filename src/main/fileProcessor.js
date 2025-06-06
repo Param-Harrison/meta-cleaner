@@ -102,7 +102,7 @@ const cleanPdfMetadata = async (filepath) => {
   }
 };
 
-// Audio processing
+// Audio processing with enhanced format support
 const cleanAudioMetadata = async (filepath) => {
   try {
     const outputPath = getCleanedFilename(filepath);
@@ -112,8 +112,26 @@ const cleanAudioMetadata = async (filepath) => {
       throw new Error(`Cannot write to directory: ${dir}`);
     }
     
-    // Use ffmpeg to strip all metadata and ensure high quality
-    await execAsync(`${ffmpeg} -i "${filepath}" -map_metadata -1 -c:a copy -vn "${outputPath}"`);
+    // Enhanced ffmpeg command for better audio format support
+    const ffmpegArgs = [
+      '-i', filepath,
+      '-map_metadata', '-1',  // Remove all metadata
+      '-metadata', 'title=',  // Clear title
+      '-metadata', 'artist=', // Clear artist
+      '-metadata', 'album=',  // Clear album
+      '-metadata', 'date=',   // Clear date
+      '-metadata', 'comment=', // Clear comments
+      '-metadata', 'genre=',  // Clear genre
+      '-metadata', 'copyright=', // Clear copyright
+      '-metadata', 'composer=', // Clear composer
+      '-metadata', 'publisher=', // Clear publisher
+      '-metadata', 'track=',  // Clear track number
+      '-metadata', 'disc=',   // Clear disc number
+      '-c:a', 'copy',        // Copy audio stream without re-encoding
+      outputPath
+    ];
+    
+    await execFileAsync(ffmpeg, ffmpegArgs);
     
     console.log('Successfully saved cleaned audio to:', outputPath);
     return { success: true, outputPath };
@@ -142,8 +160,16 @@ const cleanVideoMetadata = async (filepath) => {
       '-metadata', 'album=',  // Clear album
       '-metadata', 'date=',   // Clear date
       '-metadata', 'comment=', // Clear comments
+      '-metadata', 'copyright=', // Clear copyright
+      '-metadata', 'encoder=', // Clear encoder info
+      '-metadata', 'language=', // Clear language
+      '-metadata', 'handler=', // Clear handler
+      '-metadata', 'major_brand=', // Clear major brand
+      '-metadata', 'minor_version=', // Clear minor version
+      '-metadata', 'compatible_brands=', // Clear compatible brands
       '-c:v', 'copy',        // Copy video stream without re-encoding
       '-c:a', 'copy',        // Copy audio stream without re-encoding
+      '-c:s', 'copy',        // Copy subtitle stream without re-encoding
       '-movflags', '+faststart', // Optimize for web playback
       outputPath
     ];
@@ -265,18 +291,24 @@ const processFile = async (filepath) => {
     console.log('File extension:', ext);
     
     switch (ext) {
+      // Image formats
       case '.jpg':
       case '.jpeg':
       case '.png':
       case '.webp':
       case '.tiff':
+      case '.tif':
       case '.gif':
       case '.bmp':
+      case '.heic':
+      case '.heif':
+      case '.raw':
+      case '.cr2':
+      case '.nef':
+      case '.arw':
         return await cleanImageMetadata(filepath);
         
-      case '.pdf':
-        return await cleanPdfMetadata(filepath);
-        
+      // Audio formats
       case '.mp3':
       case '.wav':
       case '.flac':
@@ -284,8 +316,14 @@ const processFile = async (filepath) => {
       case '.ogg':
       case '.aac':
       case '.wma':
+      case '.aiff':
+      case '.alac':
+      case '.ape':
+      case '.wv':
+      case '.opus':
         return await cleanAudioMetadata(filepath);
         
+      // Video formats
       case '.mp4':
       case '.mov':
       case '.avi':
@@ -295,7 +333,18 @@ const processFile = async (filepath) => {
       case '.flv':
       case '.m4v':
       case '.3gp':
+      case '.mts':
+      case '.m2ts':
+      case '.ts':
+      case '.vob':
+      case '.ogv':
+      case '.mxf':
+      case '.mpeg':
+      case '.mpg':
         return await cleanVideoMetadata(filepath);
+        
+      case '.pdf':
+        return await cleanPdfMetadata(filepath);
         
       case '.docx':
       case '.xlsx':
