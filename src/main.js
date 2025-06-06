@@ -27,28 +27,49 @@ try {
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 800,
-    height: 600,
+    width: 1200,
+    height: 800,
+    minWidth: 800,
+    minHeight: 600,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
       preload: path.join(__dirname, 'preload.js'),
       webSecurity: false,
-      allowRunningInsecureContent: true
-    }
+      allowRunningInsecureContent: true,
+      devTools: isDev // Only enable dev tools in development
+    },
+    titleBarStyle: 'hiddenInset',
+    backgroundColor: '#ffffff'
   });
 
-  // Load the React app
+  // Disable right-click context menu in production
+  if (!isDev) {
+    mainWindow.webContents.on('context-menu', (e) => {
+      e.preventDefault();
+    });
+  }
+
+  // Load the app
   if (isDev) {
-    // In development mode, load from Vite dev server
     mainWindow.loadURL('http://localhost:5173');
     mainWindow.webContents.openDevTools();
   } else {
-    // In production mode, load the built files
-    const htmlPath = path.join(__dirname, 'index.html');
-    console.log('Loading HTML from:', htmlPath);
-    mainWindow.loadFile(htmlPath).catch(err => {
-      console.error('Failed to load HTML file:', err);
+    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
+    // Disable keyboard shortcuts for dev tools in production
+    mainWindow.webContents.on('before-input-event', (event, input) => {
+      if (input.control && input.key.toLowerCase() === 'i') {
+        event.preventDefault();
+      }
+      if (input.control && input.key.toLowerCase() === 'shift' && input.key.toLowerCase() === 'i') {
+        event.preventDefault();
+      }
+      if (input.control && input.key.toLowerCase() === 'shift' && input.key.toLowerCase() === 'c') {
+        event.preventDefault();
+      }
+      if (input.control && input.key.toLowerCase() === 'u') {
+        event.preventDefault();
+      }
     });
   }
 
