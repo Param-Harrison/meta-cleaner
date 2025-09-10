@@ -44,7 +44,7 @@
     "electron-builder": "^24.13.3",
     "rimraf": "^6.0.1",
     "terser": "^5.39.2",
-    "vite": "^6.3.5",
+    "vite": "^6.3.6",
     "vite-plugin-static-copy": "^3.0.0"
   },
   "build": {
