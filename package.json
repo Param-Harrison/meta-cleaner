@@ -41,7 +41,7 @@
     "concurrently": "^8.2.2",
     "cross-env": "^7.0.3",
     "electron": "^29.4.6",
-    "electron-builder": "^24.13.3",
+    "electron-builder": "^26.6.0",
     "rimraf": "^6.0.1",
     "terser": "^5.39.2",
     "vite": "^6.3.5",
